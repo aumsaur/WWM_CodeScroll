@@ -49,9 +49,29 @@
         </div>
 
         <div class="get">
-          <a class="get__button" href="https://github.com/{{ site.github_user }}/{{ site.github_repo }}/releases/latest">
-            Download for Windows
-          </a>
+          <div class="get__row">
+            <a class="get__button" href="https://github.com/{{ site.github_user }}/{{ site.github_repo }}/releases/latest">
+              Download for Windows
+            </a>
+            <!-- A star has to come from the visitor's own GitHub login, and
+                 a static page has no way to hold one. So this opens the repo,
+                 where the real button is, in a tab of its own: the page is
+                 still here afterwards. The count is filled in below. -->
+            <a
+              class="get__star"
+              id="star"
+              href="https://github.com/{{ site.github_user }}/{{ site.github_repo }}"
+              target="_blank"
+              rel="noopener"
+              data-api="https://api.github.com/repos/{{ site.github_user }}/{{ site.github_repo }}"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" />
+              </svg>
+              Star on GitHub
+              <span class="get__stars" id="stars" hidden></span>
+            </a>
+          </div>
           <p class="get__meta">
             66&nbsp;MB zip, version 1.0.0. Windows 10 or 11, 64-bit. No
             installer, and no .NET to fetch first: the runtime is packed inside
@@ -123,6 +143,25 @@
             next();
           }
         });
+      })();
+
+      // The star count. GitHub allows 60 anonymous calls an hour per address,
+      // so this can fail through no fault of the visitor's: without a number
+      // the button is still a perfectly good link, and nothing says otherwise.
+      (function () {
+        var star = document.getElementById("star");
+        var stars = document.getElementById("stars");
+        fetch(star.dataset.api)
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
+          .then(function (repo) {
+            var n = repo && repo.stargazers_count;
+            if (!n) return;
+            stars.textContent = n.toLocaleString("en", { notation: "compact" });
+            stars.hidden = false;
+          })
+          .catch(function () {});
       })();
     </script>
   </body>
