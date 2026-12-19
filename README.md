@@ -45,6 +45,25 @@ be yours rather than anyone else's. If you would rather not take it, the code
 list is public — open [codes.yar.gg](https://codes.yar.gg/) and copy them
 across by hand.
 
+## A quick tour
+
+**1. Find the box.** In the game's settings, go to the **Other** tab and open **Exchange Code**, the first row under Account Info.
+
+<p class="shot"><img src="assets/img/tour-menu.webp" width="1490" height="458" alt="The game's settings on the Other tab, with the pointer on Exchange Code, the first row under Account Info"></p>
+
+**2. Paste, confirm, repeat.** Click into the box and press Ctrl+V. The code goes in, the HUD flashes **✓ pasted**, and the next code is ready less than half a second later. Confirm, and the game sends the rewards to your in-game mail. (The clip pastes three in a row without confirming, just to show the HUD moving on.)
+
+<p class="shot"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/img/tour-paste-still.webp"><img src="assets/img/tour-paste.webp" width="1280" height="924" alt="Three codes pasted in a row into the game's Exchange Rewards box; after each one the HUD below turns green, says pasted, and moves on to the next code"></picture></p>
+
+**3. Read the HUD.** The big code is the one Ctrl+V will paste.
+
+<p class="shot"><img src="assets/img/tour-hud.webp" width="670" height="136" alt="The HUD up close: source line, current code, counter, the next two codes, key hints, and three buttons down the right edge"></p>
+
+- **Top line**: how many codes are active, and how old the list is. The dot is green while the game is running and amber when it isn't.
+- **12 / 28**: your place among the codes you hadn't pasted when the list loaded, which is why it can be shorter than the active count.
+- **next**: the two codes after this one.
+- **Right edge**: exit, sound, and more options, covered next.
+
 ## Run
 
 Everything is controlled from the HUD. Clicking it never takes focus from the game.

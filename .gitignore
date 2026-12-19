@@ -3,6 +3,9 @@ obj/
 dist/
 dist-test/
 
+# Raw screenshots show the player ID; only the crops in assets/img are public
+_shots/
+
 # Written next to the exe at runtime
 wwm-codes-cache.json
 wwm-used.txt
