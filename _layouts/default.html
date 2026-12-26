@@ -48,28 +48,47 @@
           </p>
         </div>
 
-        <div class="get">
+        {%- comment -%}
+          Both counts as they stood when GitHub built this page, so every
+          visitor gets a number even when GitHub turns down their browser's
+          own lookup (see the script at the end). The build asks with the
+          repo's token, which is not rationed per address. These move on
+          each push, and the script swaps in fresher ones when it can.
+        {%- endcomment -%}
+        {%- assign downloads = 0 -%}
+        {%- for release in site.github.releases -%}
+          {%- for file in release.assets -%}
+            {%- assign downloads = downloads | plus: file.download_count -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- assign stars = 0 -%}
+        {%- for repo in site.github.public_repositories -%}
+          {%- if repo.name == site.github_repo -%}
+            {%- assign stars = repo.stargazers_count | plus: 0 -%}
+          {%- endif -%}
+        {%- endfor %}
+        <div class="get" id="get" data-api="https://api.github.com/repos/{{ site.github_user }}/{{ site.github_repo }}">
           <div class="get__row">
-            <a class="get__button" href="https://github.com/{{ site.github_user }}/{{ site.github_repo }}/releases/latest">
+            <a class="get__button" id="download" href="https://github.com/{{ site.github_user }}/{{ site.github_repo }}/releases/latest">
               Download for Windows
+              <span class="get__count" id="downloads"{% if downloads == 0 %} hidden{% endif %}>{{ downloads }}</span>
             </a>
             <!-- A star has to come from the visitor's own GitHub login, and
                  a static page has no way to hold one. So this opens the repo,
                  where the real button is, in a tab of its own: the page is
-                 still here afterwards. The count is filled in below. -->
+                 still here afterwards. Its count works like the download's. -->
             <a
               class="get__star"
               id="star"
               href="https://github.com/{{ site.github_user }}/{{ site.github_repo }}"
               target="_blank"
               rel="noopener"
-              data-api="https://api.github.com/repos/{{ site.github_user }}/{{ site.github_repo }}"
             >
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z" />
               </svg>
               Star on GitHub
-              <span class="get__stars" id="stars" hidden></span>
+              <span class="get__stars" id="stars"{% if stars == 0 %} hidden{% endif %}>{{ stars }}</span>
             </a>
           </div>
           <p class="get__meta">
@@ -145,23 +164,56 @@
         });
       })();
 
-      // The star count. GitHub allows 60 anonymous calls an hour per address,
-      // so this can fail through no fault of the visitor's: without a number
-      // the button is still a perfectly good link, and nothing says otherwise.
+      // The counts: stars, and downloads of every file on every release, so a
+      // new version adds to the total. Each sits in its button, the way GitHub
+      // shows a star count. The build wrote in the numbers as they stood then;
+      // this tidies those up and then asks GitHub's public API for fresher
+      // ones. That API allows 60 anonymous calls an hour per address, and a
+      // shared address (a VPN, an office) can use them up, so the ask can fail
+      // through no fault of the visitor's. The built-in number then stays,
+      // and with no number at all each button is still a link.
       (function () {
-        var star = document.getElementById("star");
+        var api = document.getElementById("get").dataset.api;
         var stars = document.getElementById("stars");
-        fetch(star.dataset.api)
-          .then(function (r) {
-            return r.ok ? r.json() : null;
-          })
-          .then(function (repo) {
-            var n = repo && repo.stargazers_count;
-            if (!n) return;
-            stars.textContent = n.toLocaleString("en", { notation: "compact" });
-            stars.hidden = false;
-          })
-          .catch(function () {});
+        var downloads = document.getElementById("downloads");
+        function get(path, show) {
+          fetch(api + path)
+            .then(function (r) {
+              return r.ok ? r.json() : null;
+            })
+            .then(function (data) {
+              if (data) show(data);
+            })
+            .catch(function () {});
+        }
+        function showStars(n) {
+          if (!n) return;
+          stars.textContent = n.toLocaleString("en", { notation: "compact" });
+          stars.hidden = false;
+        }
+        function showDownloads(n) {
+          if (!n) return;
+          var said = "Downloaded " + n.toLocaleString("en") + (n === 1 ? " time" : " times");
+          downloads.textContent = n.toLocaleString("en", { notation: "compact" });
+          downloads.title = said;
+          // a bare number means nothing read aloud, so the link says it in words
+          document.getElementById("download").setAttribute("aria-label", "Download for Windows. " + said + ".");
+          downloads.hidden = false;
+        }
+        showStars(+stars.textContent);
+        showDownloads(+downloads.textContent);
+        get("", function (repo) {
+          showStars(repo.stargazers_count);
+        });
+        get("/releases?per_page=100", function (releases) {
+          var n = 0;
+          releases.forEach(function (release) {
+            release.assets.forEach(function (file) {
+              n += file.download_count;
+            });
+          });
+          showDownloads(n);
+        });
       })();
     </script>
   </body>

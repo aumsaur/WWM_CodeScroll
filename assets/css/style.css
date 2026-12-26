@@ -204,7 +204,9 @@ kbd {
 }
 
 .get__button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   padding: 0.85rem 1.7rem;
   font-family: var(--serif);
   font-size: 1.08rem;
@@ -244,10 +246,41 @@ kbd {
 .get__star svg {
   fill: #d8b483;
 }
+
+/* Each count takes the end of its button, set off by a rule, the way
+   GitHub's own star button does it, so the number reads as a count and not
+   as part of the label. The negative margins carry it out over the button's
+   padding to the edges, which is why the two differ. */
+.get__count,
 .get__stars {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
   font-family: var(--mono);
-  font-size: 0.85rem;
-  color: #8d96a2;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.get__count[hidden],
+.get__stars[hidden] {
+  display: none;
+}
+.get__count {
+  margin: -0.85rem -1.7rem -0.85rem 0.55rem;
+  color: #0d1a15;
+  background: #0d1a151f;
+  border-left: 1px solid #0d1a1533;
+  border-radius: 0 6px 6px 0;
+}
+.get__stars {
+  margin: calc(-0.85rem + 1px) -1.2rem calc(-0.85rem + 1px) 0.55rem;
+  color: #eef1f5;
+  background: #ffffff0d;
+  border-left: 1px solid #ffffff2e;
+  border-radius: 0 5px 5px 0; /* inside the 1px border */
+}
+.get__star:hover .get__stars {
+  border-left-color: #ffffff57;
 }
 
 .get__meta {
